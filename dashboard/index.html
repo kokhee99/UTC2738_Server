@@ -3,66 +3,77 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ESP32-01 dashboard</title>
+  <title>IoT dashboard</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
   <header>
-    <h1>ESP32-01</h1>
-    <div id="status" class="pill pill--offline">
-      <span class="pill__dot"></span>
-      <span id="status-text">connecting…</span>
+    <h1>IoT dashboard</h1>
+    <div class="header-info">
+      <span id="device-count">0 devices</span>
+      <div id="broker-status" class="pill pill--offline">
+        <span class="pill__dot"></span>
+        <span id="broker-status-text">connecting…</span>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="card card--text" id="card-text">
-      <h2>Display text</h2>
-      <div id="text-value" class="text-value">—</div>
-      <button id="btn-press" class="btn btn--primary">Press</button>
-      <p class="hint">Toggles text and advances LED mode (mirrors the physical button).</p>
-    </section>
-
-    <section class="card card--led" id="card-led">
-      <h2>LEDs</h2>
-      <div class="led-grid">
-        <button class="btn btn--mode" data-mode="red">Red</button>
-        <button class="btn btn--mode" data-mode="green">Green</button>
-        <button class="btn btn--mode" data-mode="blue">Blue</button>
-        <button class="btn btn--mode" data-mode="white">White</button>
-        <button class="btn btn--mode" data-mode="rainbow">Rainbow</button>
-        <button class="btn btn--mode" data-mode="breathing">Breathing</button>
-      </div>
-      <p class="hint">Current mode: <span id="led-current">—</span></p>
-    </section>
-
-    <section class="card card--sensor" id="card-sensor">
-      <h2>Sensor (DHT20)</h2>
-      <div class="sensor-grid">
-        <div class="sensor">
-          <div class="sensor__label">Temperature</div>
-          <div class="sensor__value"><span id="temp-value">—</span><span class="unit">°C</span></div>
-        </div>
-        <div class="sensor">
-          <div class="sensor__label">Humidity</div>
-          <div class="sensor__value"><span id="hum-value">—</span><span class="unit">%</span></div>
-        </div>
-      </div>
-      <p class="hint">Last update: <span id="sensor-updated">never</span></p>
-    </section>
-
-    <section class="card card--buzzer" id="card-buzzer">
-      <h2>Buzzer</h2>
-      <label>Frequency: <span id="freq-label">2000</span> Hz
-        <input type="range" id="freq" min="200" max="5000" step="50" value="2000" />
-      </label>
-      <label>Duration: <span id="ms-label">120</span> ms
-        <input type="range" id="ms" min="10" max="1000" step="10" value="120" />
-      </label>
-      <button id="btn-buzz" class="btn">Play</button>
-    </section>
+  <main id="devices">
+    <p id="empty-state" class="empty-state">No devices yet. Power on an ESP32 running the IoT firmware and it'll appear here.</p>
   </main>
+
+  <template id="device-card-template">
+    <section class="card device-card">
+      <header class="device-card__header">
+        <h2 class="device-card__id"></h2>
+        <div class="pill pill--offline device-card__status">
+          <span class="pill__dot"></span>
+          <span class="device-card__status-text">offline</span>
+        </div>
+      </header>
+
+      <div class="device-section device-section--text">
+        <div class="text-value device-card__text">—</div>
+        <button class="btn btn--primary device-card__press">Press</button>
+      </div>
+
+      <div class="device-section">
+        <div class="sensor-grid">
+          <div class="sensor">
+            <div class="sensor__label">Temperature</div>
+            <div class="sensor__value"><span class="device-card__temp">—</span><span class="unit">°C</span></div>
+          </div>
+          <div class="sensor">
+            <div class="sensor__label">Humidity</div>
+            <div class="sensor__value"><span class="device-card__hum">—</span><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="device-section">
+        <div class="device-section__label">LED: <span class="device-card__led-current">—</span></div>
+        <div class="led-grid">
+          <button class="btn btn--mode" data-mode="red">Red</button>
+          <button class="btn btn--mode" data-mode="green">Green</button>
+          <button class="btn btn--mode" data-mode="blue">Blue</button>
+          <button class="btn btn--mode" data-mode="white">White</button>
+          <button class="btn btn--mode" data-mode="rainbow">Rainbow</button>
+          <button class="btn btn--mode" data-mode="breathing">Breath</button>
+        </div>
+      </div>
+
+      <div class="device-section device-section--buzzer">
+        <label>Freq: <span class="device-card__freq-label">2000</span> Hz
+          <input type="range" class="device-card__freq" min="200" max="5000" step="50" value="2000" />
+        </label>
+        <label>Dur: <span class="device-card__ms-label">120</span> ms
+          <input type="range" class="device-card__ms" min="10" max="1000" step="10" value="120" />
+        </label>
+        <button class="btn device-card__buzz">Play</button>
+      </div>
+    </section>
+  </template>
 
   <script src="app.js"></script>
 </body>

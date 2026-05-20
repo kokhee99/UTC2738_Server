@@ -28,8 +28,9 @@ PubSubClient      mqtt(wifiClient);
 DFRobot_DHT20     dht20;
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
 
-bool      textIsNUS = false;
-LedMode   ledMode   = MODE_WHITE;
+// Per-chip device ID, e.g. "UTC2738-A1B2C3". Set once in setup() from the
+// eFuse MAC; used as the MQTT client ID and the iot/<id>/... topic prefix.
+String deviceId;
 
 uint32_t lastSensorPubMs = 0;
 const uint32_t SENSOR_INTERVAL_MS = 5000;
@@ -45,9 +46,23 @@ uint32_t btnLastChange = 0;
 bool     buzzerOn = false;
 uint32_t buzzerOffAtMs = 0;
 
+void initDeviceId() {
+  // ESP.getEfuseMac() returns the 48-bit factory MAC packed into a uint64_t,
+  // little-endian: bits 0..7 = MAC[0] ... bits 40..47 = MAC[5]. The first
+  // three bytes are Espressif's OUI (same on every chip), so we use the last
+  // three bytes as the unique suffix.
+  uint64_t mac = ESP.getEfuseMac();
+  char buf[24];
+  snprintf(buf, sizeof(buf), "UTC2738-%02X%02X%02X",
+           (uint8_t)(mac >> 24),
+           (uint8_t)(mac >> 32),
+           (uint8_t)(mac >> 40));
+  deviceId = String(buf);
+}
+
 String topic(const char* suffix) {
   String s = "iot/";
-  s += DEVICE_ID;
+  s += deviceId;
   s += "/";
   s += suffix;
   return s;
@@ -143,7 +158,7 @@ void connectMQTT() {
     Serial.printf("[mqtt] connecting %s:%d\n", MQTT_HOST, MQTT_PORT);
     String willTopic = topic("status");
     bool ok = mqtt.connect(
-      MQTT_CLIENT_ID,
+      deviceId.c_str(),
       willTopic.c_str(), 1, true, "offline"
     );
     if (ok) {
@@ -212,6 +227,9 @@ void setup() {
   delay(200);
   Serial.println();
   Serial.println("[boot] IoT ESP32-S3 starting");
+
+  initDeviceId();
+  Serial.printf("[id] %s\n", deviceId.c_str());
 
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   pinMode(PIN_BUZZER, OUTPUT);

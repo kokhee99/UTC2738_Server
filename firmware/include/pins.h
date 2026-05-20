@@ -8,8 +8,8 @@
 #define PIN_I2C_SCL       6   // D5
 
 #define PIN_BUTTON        2   // D1, INPUT_PULLUP, active LOW
-#define PIN_BUZZER        3   // D2, passive buzzer via ledc PWM
-#define PIN_NEOPIXEL      4   // D3, WS2812 data line
+#define PIN_BUZZER        4   // D3 / A3, passive buzzer via ledc PWM
+#define PIN_NEOPIXEL      1   // D0, WS2812 data line
 
 #define NUM_PIXELS        30
 #define LED_DEFAULT_BRIGHTNESS  64   // ~25% — keep low; full white on 30px ~1.8A

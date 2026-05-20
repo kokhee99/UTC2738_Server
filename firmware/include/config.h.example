@@ -11,8 +11,8 @@
 // IP of the PC running Mosquitto on your LAN. Find with `ipconfig` on Windows.
 #define MQTT_HOST       "192.168.1.50"
 #define MQTT_PORT       1883
-#define MQTT_CLIENT_ID  "esp32-01"
 
-// Device identifier — used as the MQTT topic prefix: iot/<DEVICE_ID>/...
-// Change per-device when you add more boards (esp32-01, esp32-02, ...).
-#define DEVICE_ID       "esp32-01"
+// Note: the device ID and MQTT client ID are generated at runtime from the
+// ESP32's eFuse MAC as `UTC2738-<6 hex chars>` (e.g. `UTC2738-A1B2C3`).
+// Topics are `iot/<deviceId>/...`. No per-device config is needed — just
+// flash the same firmware to every board.

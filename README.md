@@ -29,26 +29,30 @@ A local-LAN IoT setup: a vanilla HTML dashboard talks to a Seeed XIAO ESP32-S3 t
 | DHT20 SDA | 5 | D4 |
 | DHT20 SCL | 6 | D5 |
 | Button | 2 | D1 |
-| Buzzer | 3 | D2 |
-| NeoPixel DIN | 4 | D3 |
+| Buzzer | 4 | D3 (A3) |
+| NeoPixel DIN | 1 | D0 |
 
 > **Power note:** 30× WS2812 at full white draws ~1.8 A. Use a separate 5 V supply with common ground, or cap brightness ≤ 30 % (firmware default).
 
 ## MQTT topics
 
+Each board derives its own ID at boot from the ESP32's factory MAC: `UTC2738-<6 hex chars>` (e.g. `UTC2738-A1B2C3`). Same firmware on every board — no per-device config. All topics below use `<id>` as a placeholder for that runtime device ID.
+
 State (retained, published by ESP32):
 
-- `iot/esp32-01/status` — `online` / `offline` (LWT)
-- `iot/esp32-01/text/state` — `Hello World` | `Hello NUS`
-- `iot/esp32-01/led/state` — `{"mode":"..."}`
-- `iot/esp32-01/sensor/temperature` — float °C
-- `iot/esp32-01/sensor/humidity` — float %RH
+- `iot/<id>/status` — `online` / `offline` (LWT)
+- `iot/<id>/text/state` — `Hello World` | `Hello NUS`
+- `iot/<id>/led/state` — `{"mode":"..."}`
+- `iot/<id>/sensor/temperature` — float °C
+- `iot/<id>/sensor/humidity` — float %RH
 
 Commands (not retained, published by dashboard):
 
-- `iot/esp32-01/button/press` — empty, fires the combined press handler (toggle text + advance LED + chirp)
-- `iot/esp32-01/led/set` — `{"mode":"red|green|blue|white|rainbow|breathing"}`
-- `iot/esp32-01/buzzer/set` — `{"freq":2000,"ms":120}`
+- `iot/<id>/button/press` — empty, fires the combined press handler (toggle text + advance LED + chirp)
+- `iot/<id>/led/set` — `{"mode":"red|green|blue|white|rainbow|breathing"}`
+- `iot/<id>/buzzer/set` — `{"freq":2000,"ms":120}`
+
+Subscribe to all boards at once with the `iot/#` wildcard. To find a specific board's ID, watch the serial monitor on boot — it prints `[id] UTC2738-...` — or `mosquitto_sub -h localhost -t 'iot/+/status' -v` lists every board that's online.
 
 ## Setup
 
