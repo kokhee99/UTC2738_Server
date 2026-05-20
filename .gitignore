@@ -10,6 +10,10 @@ firmware/include/config.h
 .vscode/
 .idea/
 
+# Claude Code per-machine settings (paths and allowlist specific to this PC).
+# The team-shared sibling .claude/settings.json (if any) stays tracked.
+.claude/settings.local.json
+
 # OS
 Thumbs.db
 .DS_Store
