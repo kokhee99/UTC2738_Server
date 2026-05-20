@@ -61,11 +61,15 @@ Commands (not retained, published by dashboard):
    - **32-bit installer** (rare): <https://mosquitto.org/files/binary/win32/mosquitto-2.0.18-install-windows-x86.exe>
 
    During install, leave "Service" enabled. The installer puts everything under `C:\Program Files\mosquitto\`.
-2. Stop the auto-started service: `net stop mosquitto`.
-3. Edit `C:\Program Files\mosquitto\mosquitto.conf` (or set it to `include_dir` this repo's `mosquitto/`) to use `mosquitto/mosquitto.conf` from this repo — or copy its contents over.
+2. Stop the auto-started service (requires an **elevated** PowerShell — right-click → "Run as administrator"): `net stop mosquitto`. Then set its startup to Manual so it doesn't fight your debug broker after a reboot: `Set-Service mosquitto -StartupType Manual`. The default service runs with the system config (no WebSocket on 9001), which silently breaks the browser dashboard — that's why this step matters.
+3. Add Mosquitto to your user PATH so `mosquitto_sub` / `mosquitto_pub` work from any terminal (otherwise you'll get "not recognized"):
+   ```powershell
+   [Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\mosquitto", "User")
+   ```
+   Open a fresh PowerShell window afterwards — the existing one won't pick it up.
 4. Allow inbound TCP **1883** and **9001** on the **Private** Windows Firewall profile.
-5. Run for debugging: `& "C:\Program Files\mosquitto\mosquitto.exe" -v -c "E:\Code\Server\mosquitto\mosquitto.conf"` (PowerShell).
-6. To verify: `mosquitto_sub -h localhost -t 'iot/#' -v` in another terminal.
+5. Run for debugging: `& "C:\Program Files\mosquitto\mosquitto.exe" -v -c "E:\Code\Server\mosquitto\mosquitto.conf"` (PowerShell). Keep this window open — the broker stops when you close it. The config persists retained messages + subscriptions to `mosquitto/data/` (dir is tracked via `.gitkeep`, contents are gitignored), so the setup is self-contained — no `C:\ProgramData\` configuration needed.
+6. In a **separate** PowerShell window, verify: `mosquitto_sub -h localhost -t 'iot/#' -v`. You should see `Connected` and then any retained `iot/...` messages.
 
 ### 2. ESP32 firmware
 
@@ -89,7 +93,7 @@ Then open <http://localhost:8080>. Edit the `BROKER_HOST` constant at the top of
 
 ## Verify end-to-end
 
-1. Sub all traffic: `mosquitto_sub -h localhost -t 'iot/#' -v`.
+1. Sub all traffic: `mosquitto_sub -h localhost -t 'iot/#' -v` (broker must be running — see Setup §1.6). If `mosquitto_sub` is "not recognized," Mosquitto isn't on your PATH yet (Setup §1.3) — either fix that or call it as `& "C:\Program Files\mosquitto\mosquitto_sub.exe" …`.
 2. Dashboard status pill turns green; temp + humidity appear within 5 s.
 3. Press physical button → dashboard text flips, LED mode advances, buzzer chirps.
 4. Click **Press** on the dashboard → same effect.

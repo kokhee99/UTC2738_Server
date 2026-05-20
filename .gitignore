@@ -21,3 +21,8 @@ __pycache__/
 # Mosquitto logs/data if accidentally placed here
 *.log
 mosquitto.db
+
+# Local broker persistence + log contents (see mosquitto/mosquitto.conf).
+# Keep the dir tracked (.gitkeep) so the broker has somewhere to write on a fresh clone.
+mosquitto/data/*
+!mosquitto/data/.gitkeep
