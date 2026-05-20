@@ -1,0 +1,23 @@
+# Firmware secrets (WiFi/MQTT credentials)
+firmware/include/config.h
+
+# PlatformIO build artifacts
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Mosquitto logs/data if accidentally placed here
+*.log
+mosquitto.db

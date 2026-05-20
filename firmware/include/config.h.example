@@ -1,0 +1,18 @@
+#pragma once
+
+// Copy this file to firmware/include/config.h and fill in your values.
+// config.h is gitignored.
+
+// ---- WiFi ----
+#define WIFI_SSID       "YourWifiSSID"
+#define WIFI_PASSWORD   "YourWifiPassword"
+
+// ---- MQTT broker ----
+// IP of the PC running Mosquitto on your LAN. Find with `ipconfig` on Windows.
+#define MQTT_HOST       "192.168.1.50"
+#define MQTT_PORT       1883
+#define MQTT_CLIENT_ID  "esp32-01"
+
+// Device identifier — used as the MQTT topic prefix: iot/<DEVICE_ID>/...
+// Change per-device when you add more boards (esp32-01, esp32-02, ...).
+#define DEVICE_ID       "esp32-01"
