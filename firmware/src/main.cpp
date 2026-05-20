@@ -28,6 +28,9 @@ PubSubClient      mqtt(wifiClient);
 DFRobot_DHT20     dht20;
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
 
+LedMode ledMode = MODE_RED;
+bool textIsNUS = false;
+
 // Per-chip device ID, e.g. "UTC2738-A1B2C3". Set once in setup() from the
 // eFuse MAC; used as the MQTT client ID and the iot/<id>/... topic prefix.
 String deviceId;
@@ -235,7 +238,11 @@ void setup() {
   pinMode(PIN_BUZZER, OUTPUT);
   noTone(PIN_BUZZER);
 
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+  pinMode(PIN_I2C_SDA, INPUT_PULLUP);
+  pinMode(PIN_I2C_SCL, INPUT_PULLUP);
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, 100000);
+  Serial.printf("[i2c] SDA=%d SCL=%d @100k\n", PIN_I2C_SDA, PIN_I2C_SCL);
+
   while (dht20.begin()) {
     Serial.println("[dht20] init failed, retrying...");
     delay(1000);
